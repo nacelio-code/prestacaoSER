@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serviços Avançados</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body {background: linear-gradient(135deg,#ff9a9e,#fad0c4);min-height:100vh;display:flex;flex-direction:column;color:#333;}
+header{text-align:center;padding:30px;color:#fff;text-shadow:1px 1px 5px rgba(0,0,0,0.3);}
+header h1{font-size:2.5em;margin-bottom:10px;}
+main{flex:1;padding:20px;max-width:1200px;margin:0 auto;}
+h2{text-align:center;color:#fff;text-shadow:1px 1px 3px rgba(0,0,0,0.3);margin-bottom:20px;}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;}
+.card{background-color:rgba(255,255,255,0.9);border-radius:20px;width:180px;padding:20px;text-align:center;transition:transform 0.3s,box-shadow 0.3s;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+.card img{width:80px;margin-bottom:10px;}
+.card h3{font-size:1.2em;color:#ff4e50;}
+.card:hover{transform:translateY(-10px);box-shadow:0 12px 25px rgba(0,0,0,0.3);}
+.hidden{display:none;}
+.form-section{margin-top:40px;background-color:rgba(255,255,255,0.95);padding:30px;border-radius:25px;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+.form-section input,.form-section button,.form-section textarea{width:100%;margin:10px 0;padding:12px;border-radius:15px;border:1px solid #ccc;font-size:1em;}
+.form-section button{background-color:#ff4e50;color:#fff;border:none;font-weight:bold;cursor:pointer;transition:transform 0.3s,background-color 0.3s;}
+.form-section button:hover{background-color:#f9d423;color:#333;transform:scale(1.05);}
+#feedback{margin-top:10px;font-weight:bold;text-align:center;color:#28a745;}
+.list-section{margin-top:40px;}
+.list-section h3{text-align:center;color:#fff;text-shadow:1px 1px 3px rgba(0,0,0,0.3);}
+.list-section ul{list-style:none;}
+.list-section li{background-color:#ffe6e6;padding:15px;margin:10px 0;border-radius:15px;color:#ff4e50;font-weight:bold;transition:transform 0.3s,box-shadow 0.3s;}
+.list-section li:hover{transform:scale(1.05);box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+footer{text-align:center;padding:20px;background-color:rgba(0,0,0,0.1);color:#fff;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Serviços Avançados</h1>
+  <p>Escolha o serviço e conecte-se com prestadores rapidamente!</p>
+</header>
+<main>
+  <section class="cards">
+    <div class="card" data-servico="Manicure">
+      <img src="https://img.icons8.com/color/96/000000/nail-polish.png"/>
+      <h3>Manicure</h3>
+    </div>
+    <div class="card" data-servico="Encanamento">
+      <img src="https://img.icons8.com/color/96/000000/plumbing.png"/>
+      <h3>Encanamento</h3>
+    </div>
+    <div class="card" data-servico="Limpeza">
+      <img src="https://img.icons8.com/color/96/000000/cleaning.png"/>
+      <h3>Limpeza</h3>
+    </div>
+    <div class="card" data-servico="Eletricista">
+      <img src="https://img.icons8.com/color/96/000000/electrical.png"/>
+      <h3>Eletricista</h3>
+    </div>
+  </section>
+
+  <section class="form-section hidden">
+    <h2>Agendar <span id="servicoSelecionado"></span></h2>
+    <input type="text" id="nome" placeholder="Seu Nome">
+    <input type="text" id="telefone" placeholder="Telefone">
+    <textarea id="detalhes" placeholder="Detalhes do serviço"></textarea>
+    <button id="btnEnviar">Enviar Solicitação</button>
+    <div id="feedback"></div>
+  </section>
+
+  <section class="list-section hidden">
+    <h2>Solicitações Recebidas</h2>
+    <div id="listasPrestadores"></div>
+  </section>
+</main>
+<footer>
+  <p>Serviços Avançados &copy; 2025</p>
+</footer>
+
+<script>
+const cards = document.querySelectorAll('.card');
+const formSection = document.querySelector('.form-section');
+const listSection = document.querySelector('.list-section');
+const servicoSelecionadoSpan = document.getElementById('servicoSelecionado');
+const nomeInput = document.getElementById('nome');
+const telefoneInput = document.getElementById('telefone');
+const detalhesInput = document.getElementById('detalhes');
+const btnEnviar = document.getElementById('btnEnviar');
+const feedback = document.getElementById('feedback');
+const listasPrestadores = document.getElementById('listasPrestadores');
+
+let servicoSelecionado = '';
+let solicitacoes = JSON.parse(localStorage.getItem('solicitacoes')) || {};
+
+// Cria uma lista para cada serviço existente
+function renderListas() {
+  listasPrestadores.innerHTML = '';
+  for(let servico in solicitacoes){
+    const div = document.createElement('div');
+    div.classList.add('list-service');
+    const h3 = document.createElement('h3');
+    h3.textContent = servico;
+    const ul = document.createElement('ul');
+    solicitacoes[servico].forEach(item => {
+      const li = document.createElement('li');
+      li.innerHTML = `<strong>Nome:</strong> ${item.nome}<br><strong>Telefone:</strong> ${item.telefone}<br><strong>Detalhes:</strong> ${item.detalhes}`;
+      ul.appendChild(li);
+    });
+    div.appendChild(h3);
+    div.appendChild(ul);
+    listasPrestadores.appendChild(div);
+  }
+}
+
+cards.forEach(card => {
+  card.addEventListener('click', () => {
+    servicoSelecionado = card.dataset.servico;
+    servicoSelecionadoSpan.textContent = servicoSelecionado;
+    formSection.classList.remove('hidden');
+    listSection.classList.remove('hidden');
+    feedback.textContent = '';
+    nomeInput.value = '';
+    telefoneInput.value = '';
+    detalhesInput.value = '';
+    if(!solicitacoes[servicoSelecionado]) solicitacoes[servicoSelecionado] = [];
+    renderListas();
+    window.scrollTo({ top: formSection.offsetTop, behavior: 'smooth' });
+  });
+});
+
+btnEnviar.addEventListener('click', () => {
+  const nome = nomeInput.value.trim();
+  const telefone = telefoneInput.value.trim();
+  const detalhes = detalhesInput.value.trim();
+
+  if(nome && telefone && detalhes){
+    solicitacoes[servicoSelecionado].push({nome,telefone,detalhes});
+    localStorage.setItem('solicitacoes', JSON.stringify(solicitacoes));
+    feedback.style.color = '#28a745';
+    feedback.textContent = 'Solicitação enviada com sucesso! ✅';
+    nomeInput.value = '';
+    telefoneInput.value = '';
+    detalhesInput.value = '';
+    renderListas();
+    window.scrollTo({ top: listasPrestadores.offsetTop, behavior: 'smooth' });
+  } else {
+    feedback.style.color = 'red';
+    feedback.textContent = 'Por favor, preencha todos os campos!';
+  }
+});
+
+// Inicializa listas na primeira carga
+renderListas();
+</script>
+</body>
+</html>
